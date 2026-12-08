@@ -1,0 +1,8 @@
+/* Connection feedback lives above LOCAL WORKSPACE, without occupying the canvas. */
+.sidebar-connection{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:13px}
+.sidebar-connection i{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#b4d884}
+.sidebar-connection.offline i{background:#dfb28c}
+.sidebar-connection.offline{color:#dfbd9e}
+.sidebar-bottom [hidden]{display:none!important}
+.published-site .effect-controls,.published-site .log-button,.published-site .output-review-editor{display:none!important}
+.published-site #save-profile,.published-site .export-link{visibility:hidden;pointer-events:none}

@@ -1,16 +1,15 @@
 <!doctype html>
 <html lang="th">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KICKL Local Voice — เสียงของทุกเรื่องราว</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/studio-v2.css"><link rel="stylesheet" href="/studio-layout.css?v=10"><link rel="stylesheet" href="/studio-workspace.css?v=20261205-2"><link rel="stylesheet" href="/archive-workspace.css?v=2"><link rel="stylesheet" href="/render-outputs.css?v=7"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KICKL Local Voice — เสียงของทุกเรื่องราว</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/studio-v2.css"><link rel="stylesheet" href="/studio-layout.css?v=10"><link rel="stylesheet" href="/studio-workspace.css?v=20261205-2"><link rel="stylesheet" href="/archive-workspace.css?v=2"><link rel="stylesheet" href="/render-outputs.css?v=7"><link rel="stylesheet" href="/connection-status.css?v=1"></head>
 <body>
 <aside class="sidebar">
   <a href="#studio" class="brand"><span class="brand-icon">◒</span><span>KICKL<span class="brand-sub">LOCAL VOICE</span></span></a>
   <div class="workspace-label">พื้นที่สร้างสรรค์</div>
   <nav><button class="nav active" data-view="studio"><span>◈</span> สตูดิโอเสียง <kbd>01</kbd></button><button class="nav" data-view="library"><span>▤</span> คลังเสียง <kbd id="library-count">0</kbd></button><button class="nav" data-view="exports"><span>♫</span> เสียง Output <kbd id="output-count">120</kbd></button><button class="nav" data-view="models"><span>⬡</span> โมเดลในเครื่อง <kbd>5</kbd></button></nav>
-  <div class="sidebar-bottom"><div class="local-dot">LOCAL WORKSPACE</div><p>ทุกเสียง สร้างบนเครื่องคุณ</p><div class="hardware">NVIDIA RTX 3060 <span>12 GB</span></div><small>ภาษาไทย · ไม่มีบริการเสียงบนคลาวด์</small></div>
+  <div class="sidebar-bottom"><div id="sidebar-connection" class="sidebar-connection offline" role="status"><i aria-hidden="true"></i><span id="connection">ยังไม่ได้เชื่อมต่อเซิร์ฟเวอร์</span></div><div class="local-dot">LOCAL WORKSPACE</div><p>ทุกเสียง สร้างบนเครื่องคุณ</p><div class="hardware">NVIDIA RTX 3060 <span>12 GB</span></div><small>ภาษาไทย · ไม่มีบริการเสียงบนคลาวด์</small></div>
 </aside>
 <main>
-  <header><div class="breadcrumb">พื้นที่ทำงาน <span>/</span> <strong id="view-title">สตูดิโอเสียง</strong></div><div class="connection"><i></i><span id="connection">กำลังเชื่อมต่อ</span></div></header>
-  <div id="server-warning" class="server-warning" role="status" hidden><strong>ยังเชื่อมต่อเซิร์ฟเวอร์ไม่ได้</strong><p>ดับเบิลคลิก <b>start.bat</b> ในโฟลเดอร์โปรเจกต์ แล้วเปิดหน้าต่างนั้นค้างไว้ระหว่างใช้งาน</p><a href="http://127.0.0.1:7860">เปิด KICKL Local Voice ที่ 127.0.0.1:7860</a><small>หน้านี้จะเชื่อมต่อใหม่อัตโนมัติเมื่อเซิร์ฟเวอร์พร้อม</small></div>
+  <header><div class="breadcrumb">พื้นที่ทำงาน <span>/</span> <strong id="view-title">สตูดิโอเสียง</strong></div></header>
   <section id="studio" class="view active">
     <div class="section-label"><h2><span class="step">01</span> เลือกตัวละคร</h2><span>8 โปรไฟล์ตั้งต้น · ปรับแต่งและบันทึกแยกกัน</span></div>
     <div id="profiles" class="profiles"></div>
@@ -89,6 +88,6 @@
 <dialog id="compare-dialog" class="workspace-dialog wide-dialog"><div class="dialog-toolbar"><h2>ฟังเทียบเสียงที่เลือก</h2><button type="button" class="secondary" data-close-dialog="compare-dialog">ปิด</button></div><section id="library-compare" class="dialog-scroll" hidden aria-label="ไฟล์เสียงที่เลือกฟังเทียบ"></section></dialog>
 <dialog id="reference-library-dialog" class="workspace-dialog"><div class="dialog-toolbar"><h2>เสียงต้นแบบตัวละคร</h2><button type="button" class="secondary" data-close-dialog="reference-library-dialog">ปิด</button></div><div id="reference-library-body" class="dialog-scroll"></div></dialog>
 <dialog id="model-dialog" class="workspace-dialog wide-dialog"><div class="dialog-toolbar"><h2>รายละเอียดโมเดล</h2><button type="button" class="secondary" data-close-dialog="model-dialog">ปิด</button></div><div id="model-dialog-body" class="dialog-scroll"></div></dialog>
-<div id="toast" role="status" aria-live="polite"></div><script src="/app.js?v=20261208-outputs"></script><script src="/clone-library.js?v=4"></script><script src="/render-outputs.js?v=5"></script>
+<div id="toast" role="status" aria-live="polite"></div><script src="/public-site.js?v=1"></script><script src="/app.js?v=20261208-published"></script><script src="/clone-library.js?v=5"></script><script src="/render-outputs.js?v=6"></script>
 </body></html>
 

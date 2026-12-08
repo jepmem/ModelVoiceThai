@@ -2,6 +2,7 @@
 let cloneLibrarySignature='';
 let selectedCloneProfile='hero';
 async function refreshCloneLibrary(){
+  if(window.PublishedVoice?.enabled)return;
   try{
     const report=await api('/api/clone-library');
     const signature=JSON.stringify(report);

@@ -97,7 +97,7 @@
       if(!catalog.total)el('output-now-status').textContent='ยังไม่พบไฟล์เสียงใน output_render';
     }catch(error){
       el('output-matrix').textContent=error.message;
-      el('output-now-status').textContent='เปิด start.bat แล้วกดโหลดไฟล์ใหม่';
+      el('output-now-status').textContent=publishedSite?'ลองกดโหลดไฟล์ใหม่':'เปิด start.bat แล้วกดโหลดไฟล์ใหม่';
     }finally{busy=false;el('output-refresh').disabled=false;}
   }
   el('output-models').addEventListener('keydown',event=>{

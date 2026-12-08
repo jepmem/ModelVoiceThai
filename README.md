@@ -1,6 +1,6 @@
 # KICKL Local Voice
 
-**Deploy หน้าเว็บบน Vercel:** ดู [DEPLOYMENT.md](DEPLOYMENT.md) มี `vercel.json` สำหรับเผยแพร่ `web/` แล้ว ส่วนการสร้างเสียงยังต้องใช้ Python backend; เวอร์ชันนี้ยังไม่ได้เชื่อม Modal และไม่รวม checkpoint, LoRA หรือไฟล์เสียงส่วนตัวใน Git
+**Deploy หน้าเว็บบน Vercel:** ดู [DEPLOYMENT.md](DEPLOYMENT.md) มี `vercel.json` สำหรับเผยแพร่ `web/` พร้อมฟังเสียง Output 120 ไฟล์และคลังเสียง 363 รายการผ่านชุดข้อมูลอ่านอย่างเดียวใน `web/published/` ส่วนการสร้างเสียงใหม่ยังต้องใช้ Python backend; เวอร์ชันนี้ยังไม่ได้เชื่อม Modal และไม่รวม checkpoint, LoRA หรือเสียงต้นฉบับสำหรับโคลนใน Git
 
 ผลนำเข้า 8 ตัวละครและเสียงเทียบ 40 ตัวอย่าง: [CLONE_IMPORT_REPORT.md](CLONE_IMPORT_REPORT.md)
 

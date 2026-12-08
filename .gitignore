@@ -38,3 +38,6 @@ preview-*.jpg
 node_modules/
 dist/
 .pytest_cache/
+
+# Explicitly published, generated examples (never source/reference recordings)
+!web/published/audio/*.mp3

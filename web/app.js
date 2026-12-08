@@ -1,4 +1,5 @@
 const $ = s => document.querySelector(s);
+const publishedSite = Boolean(window.PublishedVoice?.enabled);
 const escapeHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let state, selectedProfile=sessionStorage.getItem('voice-profile')||'hero';
 let selectedModel=sessionStorage.getItem('voice-model')||JSON.parse(sessionStorage.getItem('voice-models')||'[]')[0]||'voxcpm';
@@ -82,6 +83,7 @@ function toast(text, error=false) {
   $('#toast').classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),5000);
 }
 async function api(path, options={}) {
+  if(publishedSite)return window.PublishedVoice.api(path,options);
   let response;
   try{response=await fetch(path,options);}catch(e){
     setConnection(false);
@@ -95,9 +97,8 @@ async function api(path, options={}) {
 }
 function setConnection(connected){
   const wasConnected=serverConnected;serverConnected=connected;
-  $('#connection').textContent=connected?'เชื่อมต่อ Local แล้ว':'เซิร์ฟเวอร์ไม่พร้อมใช้งาน';
+  $('#connection').textContent=connected?'เชื่อมต่อเซิร์ฟเวอร์แล้ว':'ยังไม่ได้เชื่อมต่อเซิร์ฟเวอร์';
   $('#connection').parentElement.classList.toggle('offline',!connected);
-  $('#server-warning').hidden=connected;
   if(state){
     updateSelection();
     if(connected&&!wasConnected){
@@ -221,12 +222,12 @@ function comparisonMarkup(id){
 function renderModels(){
   const symbols={wayu:'W',f5:'F',thonburian:'T',pythai:'P',voxcpm:'V'};
   if(!state.models.some(m=>m.id===selectedModel&&m.downloaded))selectedModel=state.models.find(m=>m.downloaded)?.id||'';
-  $('#model-options').innerHTML=state.models.map(m=>`<label class="model-row ${m.id===selectedModel?'model-selected':''}"><input type="radio" name="voice-model" value="${m.id}" ${m.id===selectedModel?'checked':''} ${!m.downloaded?'disabled':''}><span class="model-symbol">${symbols[m.id]}</span><span><span class="name">${escapeHtml(m.name)}</span><small>${escapeHtml(m.kind)}${['wayu','pythai'].includes(m.id)?' · OpenVoice cloning':' · รับเสียงอ้างอิง'}</small></span><span class="badge ${m.downloaded?'':'warn'}">${m.downloaded?'พร้อมใช้งาน':'ยังไม่ดาวน์โหลด'}</span></label>`).join('');
+  $('#model-options').innerHTML=state.models.map(m=>`<label class="model-row ${m.id===selectedModel?'model-selected':''}"><input type="radio" name="voice-model" value="${m.id}" ${m.id===selectedModel?'checked':''} ${!m.downloaded?'disabled':''}><span class="model-symbol">${symbols[m.id]}</span><span><span class="name">${escapeHtml(m.name)}</span><small>${escapeHtml(m.kind)}${['wayu','pythai'].includes(m.id)?' · OpenVoice cloning':' · รับเสียงอ้างอิง'}</small></span><span class="badge ${m.downloaded?'':'warn'}">${publishedSite?'เสียงตัวอย่าง':m.downloaded?'พร้อมใช้งาน':'ยังไม่ดาวน์โหลด'}</span></label>`).join('');
   document.querySelectorAll('#model-options input').forEach(input=>input.onchange=()=>{
     if(!stashEngineDraft()){renderModels();return;}
     selectedModel=input.value;sessionStorage.setItem('voice-model',selectedModel);renderModels();
   });
-  $('#model-catalog').innerHTML=state.models.map(m=>`<article class="catalog-card"><div class="catalog-title"><h2>${escapeHtml(m.name)}</h2><span class="badge">${m.downloaded?'พร้อมใช้งาน':'ยังไม่ดาวน์โหลด'}</span></div><p class="catalog-kind">${escapeHtml(m.kind)}</p><p class="catalog-note">${escapeHtml(m.note)}</p><p class="license">${escapeHtml(m.license)}</p><div class="catalog-actions"><button type="button" class="secondary" data-model-detail="${m.id}">รายละเอียด / ผลทดสอบ</button><a href="${escapeHtml(m.url)}" target="_blank" rel="noreferrer">ต้นทาง</a></div></article>`).join('');
+  $('#model-catalog').innerHTML=state.models.map(m=>`<article class="catalog-card"><div class="catalog-title"><h2>${escapeHtml(m.name)}</h2><span class="badge">${publishedSite?'เสียงตัวอย่าง':m.downloaded?'พร้อมใช้งาน':'ยังไม่ดาวน์โหลด'}</span></div><p class="catalog-kind">${escapeHtml(m.kind)}</p><p class="catalog-note">${escapeHtml(m.note)}</p><p class="license">${escapeHtml(m.license)}</p><div class="catalog-actions"><button type="button" class="secondary" data-model-detail="${m.id}">รายละเอียด / ผลทดสอบ</button><a href="${escapeHtml(m.url)}" target="_blank" rel="noreferrer">ต้นทาง</a></div></article>`).join('');
   document.querySelectorAll('[data-model-detail]').forEach(button=>button.onclick=()=>{
     const model=state.models.find(m=>m.id===button.dataset.modelDetail);
     const trained=state.weight_catalog?.[model.id]?.some(v=>v.id==='finetuned-20261201');
@@ -245,8 +246,8 @@ function updateSelection(){
   const busy=activeGeneration();
   $('#selection-summary').textContent=selectedModel?modelName(selectedModel):'ยังไม่มีโมเดลพร้อมใช้งาน';
   $('#generate').disabled=!serverConnected||!selectedModel||submitting||busy||auditSubmitting||activeWordAudit();
-  $('#generate-label').textContent=!serverConnected?'เปิดเซิร์ฟเวอร์ก่อน':submitting?'กำลังส่งงาน…':busy?'กำลังสร้างเสียง…':activeWordAudit()?'กำลังตรวจคำ…':'สร้างเสียง';
-  $('#generation-hint').textContent=!serverConnected?'เปิด start.bat แล้วเปิดหน้าต่างนั้นค้างไว้':busy||activeWordAudit()?'รอการสร้างเสียงหรือตรวจคำปัจจุบันเสร็จก่อน':'สร้างครั้งละหนึ่งไฟล์ แล้วฟังเทียบในคลังเสียง';
+  $('#generate-label').textContent=!serverConnected?(publishedSite?'สร้างเสียง':'เปิดเซิร์ฟเวอร์ก่อน'):submitting?'กำลังส่งงาน…':busy?'กำลังสร้างเสียง…':activeWordAudit()?'กำลังตรวจคำ…':'สร้างเสียง';
+  $('#generation-hint').textContent=!serverConnected?(publishedSite?'ฟังเสียงที่บันทึกไว้ได้ในคลังเสียงและเสียง Output':'เปิด start.bat แล้วเปิดหน้าต่างนั้นค้างไว้'):busy||activeWordAudit()?'รอการสร้างเสียงหรือตรวจคำปัจจุบันเสร็จก่อน':'สร้างครั้งละหนึ่งไฟล์ แล้วฟังเทียบในคลังเสียง';
   updateModelTuning();
 }
 function updateModelTuning(){
@@ -284,16 +285,16 @@ function resultCard(j,library=false,detail=false){
   const timeValue=j.status==='running'&&!m?metricTime:`<strong>${metricTime}</strong>`;
   const metrics=`<div class="result-metrics"><div><span>${j.status==='running'?'กำลังสร้าง · ผ่านไป':'ใช้เวลาสร้าง'}</span>${timeValue}<small>วินาที</small></div><div><span>ความยาวบทพูด</span><strong>${chars.toLocaleString()}</strong><small>ตัวอักษร</small></div><div><span>ความยาวเสียง</span><strong>${m?m.duration.toFixed(1):'—'}</strong><small>วินาที</small></div></div>`;
   let content='';
-  if(j.status==='completed')content=`<audio controls preload="metadata" src="${j.audio}"></audio>${metrics}<div class="result-stats"><span>${m.sample_rate/1000} kHz · ${escapeHtml(m.device.toUpperCase())}</span><span class="timing-note">${(m.timing_basis==='warm'||j.evaluation?.includes('shared model'))?'ประมวลผลหลังโหลดโมเดลไว้แล้ว':'เวลารวมโหลดโมเดล'} · ไม่รวมรอคิว</span><a href="${j.audio}" download="${j.profile.id}-${j.model}.wav">ดาวน์โหลด WAV ↓</a></div>`;
+  if(j.status==='completed')content=`<audio controls preload="metadata" src="${j.audio}"></audio>${metrics}<div class="result-stats"><span>${m.sample_rate/1000} kHz · ${escapeHtml(m.device.toUpperCase())}</span><span class="timing-note">${(m.timing_basis==='warm'||j.evaluation?.includes('shared model'))?'ประมวลผลหลังโหลดโมเดลไว้แล้ว':'เวลารวมโหลดโมเดล'} · ไม่รวมรอคิว</span><a href="${j.audio}" download="${j.profile.id}-${j.model}.${j.audio_format||'wav'}">ดาวน์โหลด ${(j.audio_format||'wav').toUpperCase()} ↓</a></div>`;
   else if(j.status==='failed')content=`${metrics}<p class="error">${escapeHtml(j.error)}</p><button class="text-button retry" data-id="${j.id}">สร้างใหม่ ↻</button>`;
   else content=`${metrics}<div class="pending-visual" aria-label="กำลังรอเสียง">${'<span></span>'.repeat(22)}</div><small class="hint">${j.status==='running'?'กำลังโหลดและประมวลผลบนเครื่องคุณ…':'รอโมเดลก่อนหน้าทำงานเสร็จ · ยังไม่เริ่มจับเวลาสร้าง'}</small>`;
   const chunks=j.metrics?.chunks||j.chunks;
   const scriptDetails=chunks?`<h4 class="setting-section">ข้อความที่ส่งโมเดล · ${chunks.length} ท่อน</h4><pre>${escapeHtml(chunks.map((t,i)=>`${i+1}. ${t}`).join('\n\n'))}</pre>`:'';
-  const effects=j.status==='completed'?effectControls(j):'';
+  const effects=j.status==='completed'&&!publishedSite?effectControls(j):'';
   const compare=library&&j.status==='completed'?`<button class="secondary compare-toggle" data-compare-id="${j.id}" aria-pressed="${compareIds.has(j.id)}">${compareIds.has(j.id)?'เลือกฟังเทียบแล้ว':'เลือกฟังเทียบ'}</button>`:'';
   if(library&&!detail){
     const score=j.word_audit?.status==='completed'?`<span class="archive-score">WER ${auditScore(j.word_audit.result.wer)}</span>`:'';
-    return `<article class="result archive-card" data-card-id="${j.id}"><div class="result-top"><h3>${escapeHtml(modelName(j.model))} <small class="weight-tag">${weightLabel(j)}</small></h3><span class="badge ${j.status==='failed'?'warn':''}">${statusText[j.status]}</span></div><div class="character">${escapeHtml(j.profile.name)} <span>· ${new Date(j.created*1000).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})}</span></div><p class="quote">${escapeHtml(j.text)}</p>${j.status==='completed'?`<audio controls preload="metadata" src="${escapeHtml(j.audio)}"></audio><div class="archive-metrics"><span>สร้าง <b>${Number(seconds).toFixed(1)}</b> วินาที</span><span><b>${chars}</b> ตัวอักษร</span><span>เสียง <b>${m.duration.toFixed(1)}</b> วินาที</span>${score}</div>`:`<p class="archive-message">${escapeHtml(j.error||statusText[j.status])}</p>`}<div class="archive-actions">${compare}<button type="button" class="secondary job-details" data-detail-id="${j.id}">รายละเอียด</button>${j.status==='completed'?`<a href="${escapeHtml(j.audio)}" download="${j.profile.id}-${j.model}.wav">WAV</a>`:''}</div></article>`;
+    return `<article class="result archive-card" data-card-id="${j.id}"><div class="result-top"><h3>${escapeHtml(modelName(j.model))} <small class="weight-tag">${weightLabel(j)}</small></h3><span class="badge ${j.status==='failed'?'warn':''}">${statusText[j.status]}</span></div><div class="character">${escapeHtml(j.profile.name)} <span>· ${new Date(j.created*1000).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})}</span></div><p class="quote">${escapeHtml(j.text)}</p>${j.status==='completed'?`<audio controls preload="metadata" src="${escapeHtml(j.audio)}"></audio><div class="archive-metrics"><span>สร้าง <b>${Number(seconds).toFixed(1)}</b> วินาที</span><span><b>${chars}</b> ตัวอักษร</span><span>เสียง <b>${m.duration.toFixed(1)}</b> วินาที</span>${score}</div>`:`<p class="archive-message">${escapeHtml(j.error||statusText[j.status])}</p>`}<div class="archive-actions">${compare}<button type="button" class="secondary job-details" data-detail-id="${j.id}">รายละเอียด</button>${j.status==='completed'?`<a href="${escapeHtml(j.audio)}" download="${j.profile.id}-${j.model}.${j.audio_format||'wav'}">${(j.audio_format||'wav').toUpperCase()}</a>`:''}</div></article>`;
   }
   if(!library){
     const brief=j.status==='completed'?`<audio controls preload="metadata" aria-label="เสียงที่สร้างล่าสุด" src="${escapeHtml(j.audio)}"></audio><div class="latest-stats"><span>สร้าง ${Number(seconds).toFixed(1)} วินาที</span><span>${chars} ตัวอักษร</span><span>เสียง ${m.duration.toFixed(1)} วินาที</span></div>`:j.status==='failed'?`<p class="error">${escapeHtml(j.error)}</p><button class="text-button retry" data-id="${j.id}">สร้างใหม่</button>`:`<p class="latest-progress">${statusText[j.status]}${j.started?` · <strong data-started="${j.started}">0</strong> วินาที`:''}</p>`;
@@ -452,12 +453,12 @@ async function refresh(){
   if(pollBusy)return;pollBusy=true;
   try{
     const next=await api('/api/state');
-    setConnection(true);
-    if(!state){state=next;renderProfiles();fillProfile();renderModels();$('#library-profile').innerHTML='<option value="">ทุกตัวละคร</option>'+state.profiles.map(p=>`<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');$('#library-model').innerHTML='<option value="">ทุกโมเดล</option>'+state.models.map(m=>`<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');if(typeof refreshCloneLibrary==='function')refreshCloneLibrary();api('/api/quality-report').then(report=>{qualityReport=report;renderModels();}).catch(()=>{});}
+    setConnection(!publishedSite);
+    if(!state){state=next;renderProfiles();fillProfile();renderModels();$('#library-profile').innerHTML='<option value="">ทุกตัวละคร</option>'+state.profiles.map(p=>`<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');$('#library-model').innerHTML='<option value="">ทุกโมเดล</option>'+state.models.map(m=>`<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');if(!publishedSite&&typeof refreshCloneLibrary==='function')refreshCloneLibrary();api('/api/quality-report').then(report=>{qualityReport=report;renderModels();}).catch(()=>{});}
     else{const changed=JSON.stringify(state.models)!==JSON.stringify(next.models);state.jobs=next.jobs;state.models=next.models;state.word_audit=next.word_audit;state.weight_catalog=next.weight_catalog;state.synthesis_catalog=next.synthesis_catalog;if(changed)renderModels();}
     for(const id of compareIds){if(!lookupJob(id)){try{archivedJobs.set(id,await api('/api/library/'+id));}catch(e){compareIds.delete(id);}}}
     renderResults();
-  }catch(e){setConnection(false);if(!state)toast(e.message,true);}
+  }catch(e){setConnection(false);}
   finally{pollBusy=false;}
 }
 function changeView(view){
@@ -533,5 +534,5 @@ $('#retry-reference').onclick=()=>{
 };
 $('#effect-options').innerHTML=effectPickerMarkup('dry');bindEffectPicker($('#effect-options'),$('#effect'));
 if(sessionStorage.getItem('voice-script')!==null)$('#script').value=sessionStorage.getItem('voice-script');
-changeView(location.hash.slice(1));updateCount();refresh();setInterval(refresh,2500);
+changeView(location.hash.slice(1));updateCount();refresh();if(!publishedSite)setInterval(refresh,2500);
 setInterval(()=>document.querySelectorAll('[data-started]').forEach(el=>{el.textContent=Math.max(0,Date.now()/1000-Number(el.dataset.started)).toFixed(1);}),1000);
