@@ -1,0 +1,17 @@
+.git
+.bootstrap
+.runtime
+.venv
+.cache
+vendor
+models
+outputs
+output_render
+data
+artifacts
+__pycache__
+tests
+preview-*.jpg
+*.zip
+*.log
+.env*

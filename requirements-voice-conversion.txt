@@ -1,0 +1,5 @@
+# Optional zero-shot conversion for Wayu/PyThaiTTS via OpenVoice V2.
+eng-to-ipa==0.0.2
+jieba==0.42.1
+cn2an==0.5.24
+wavmark==0.0.3

@@ -1,0 +1,2 @@
+# Optional native VoxCPM2 LoRA training, in addition to requirements.txt
+tensorboardX==2.6.4

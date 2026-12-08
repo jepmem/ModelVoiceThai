@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="th">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KICKL Local Voice — เสียงของทุกเรื่องราว</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/studio-v2.css"><link rel="stylesheet" href="/studio-layout.css?v=10"><link rel="stylesheet" href="/studio-workspace.css?v=20261205-2"><link rel="stylesheet" href="/archive-workspace.css?v=2"><link rel="stylesheet" href="/render-outputs.css?v=7"></head>
+<body>
+<aside class="sidebar">
+  <a href="#studio" class="brand"><span class="brand-icon">◒</span><span>KICKL<span class="brand-sub">LOCAL VOICE</span></span></a>
+  <div class="workspace-label">พื้นที่สร้างสรรค์</div>
+  <nav><button class="nav active" data-view="studio"><span>◈</span> สตูดิโอเสียง <kbd>01</kbd></button><button class="nav" data-view="library"><span>▤</span> คลังเสียง <kbd id="library-count">0</kbd></button><button class="nav" data-view="exports"><span>♫</span> เสียง Output <kbd id="output-count">120</kbd></button><button class="nav" data-view="models"><span>⬡</span> โมเดลในเครื่อง <kbd>5</kbd></button></nav>
+  <div class="sidebar-bottom"><div class="local-dot">LOCAL WORKSPACE</div><p>ทุกเสียง สร้างบนเครื่องคุณ</p><div class="hardware">NVIDIA RTX 3060 <span>12 GB</span></div><small>ภาษาไทย · ไม่มีบริการเสียงบนคลาวด์</small></div>
+</aside>
+<main>
+  <header><div class="breadcrumb">พื้นที่ทำงาน <span>/</span> <strong id="view-title">สตูดิโอเสียง</strong></div><div class="connection"><i></i><span id="connection">กำลังเชื่อมต่อ</span></div></header>
+  <div id="server-warning" class="server-warning" role="status" hidden><strong>ยังเชื่อมต่อเซิร์ฟเวอร์ไม่ได้</strong><p>ดับเบิลคลิก <b>start.bat</b> ในโฟลเดอร์โปรเจกต์ แล้วเปิดหน้าต่างนั้นค้างไว้ระหว่างใช้งาน</p><a href="http://127.0.0.1:7860">เปิด KICKL Local Voice ที่ 127.0.0.1:7860</a><small>หน้านี้จะเชื่อมต่อใหม่อัตโนมัติเมื่อเซิร์ฟเวอร์พร้อม</small></div>
+  <section id="studio" class="view active">
+    <div class="section-label"><h2><span class="step">01</span> เลือกตัวละคร</h2><span>8 โปรไฟล์ตั้งต้น · ปรับแต่งและบันทึกแยกกัน</span></div>
+    <div id="profiles" class="profiles"></div>
+    <div class="work-grid">
+      <div class="editor-column">
+        <article class="panel script-panel"><div class="panel-head"><h2><span class="step">02</span> บทพูดของตัวละคร</h2><button id="sample" class="text-button">ลองบทตัวอย่าง ↗</button></div><label class="sr-only" for="script">ข้อความภาษาไทย</label><textarea id="script" maxlength="1600" placeholder="พิมพ์บทพูดภาษาไทยที่นี่…">ไม่ว่าหนทางข้างหน้าจะยากเพียงใด ฉันจะไม่ทิ้งเธอไว้ข้างหลัง เราจะผ่านเรื่องนี้ไปด้วยกัน</textarea><div class="editor-foot"><span><i class="tiny-dot"></i> ภาษาไทย</span><span id="char-count">0 / 1,600</span></div></article>
+        <article class="panel model-panel"><div class="panel-head"><h2><span class="step">03</span> เลือกโมเดลสร้างเสียง</h2><span class="single-model-note">ครั้งละ 1 โมเดล</span></div><div id="model-options" role="radiogroup" aria-label="เลือกโมเดลสร้างเสียงหนึ่งตัว"></div><p id="model-capability-note" class="model-capability-note" role="status"></p><div class="generate-row"><div><strong id="selection-summary"></strong><small id="generation-hint">สร้างครั้งละหนึ่งไฟล์ แล้วฟังเทียบในคลังเสียง</small></div><button id="generate" class="primary" disabled><span>▶</span><span id="generate-label">สร้างเสียง</span></button></div></article>
+        <section class="comparison-section" aria-label="เสียงที่สร้างล่าสุด"><div class="section-label results-heading"><h2>เสียงที่สร้างล่าสุด</h2><a class="library-link" href="#library">ไปฟังเทียบในคลังเสียง</a></div><div id="results" class="results"></div></section>
+      </div>
+      <article class="panel tuning-panel">
+        <div class="panel-head tuning-heading"><div><span id="tuning-avatar" class="mini-avatar"></span><h2>ปรับแต่งเสียง <strong id="tuning-name"></strong></h2></div><span id="save-status">บันทึกแล้ว</span></div>
+        <div class="character-base">
+          <div class="character-base-heading"><strong>เสียงต้นแบบ · <span id="reference-filename"></span></strong><a href="#models">จัดการเสียงต้นแบบ</a></div>
+          <audio id="reference-listen" controls preload="metadata" aria-label="ฟังเสียงต้นแบบของตัวละคร"></audio>
+          <div class="reference-playback-status"><span id="reference-status" role="status"></span><button id="retry-reference" class="text-button" hidden>โหลดเสียงต้นแบบอีกครั้ง</button></div>
+        </div>
+        <div class="tuning-tabs" role="tablist" aria-label="ส่วนปรับแต่งเสียง"><button type="button" role="tab" id="tab-voice" aria-controls="pane-voice" aria-selected="true" data-tuning-tab="voice">เสียงพูด</button><button type="button" role="tab" id="tab-effects" aria-controls="pane-effects" aria-selected="false" tabindex="-1" data-tuning-tab="effects">เอฟเฟกต์</button><button type="button" role="tab" id="tab-model" aria-controls="pane-model" aria-selected="false" tabindex="-1" data-tuning-tab="model">โมเดล</button></div>
+        <div class="tuning-panes">
+        <div id="pane-voice" class="tuning-pane" role="tabpanel" aria-labelledby="tab-voice">
+        <section class="tuning-section" aria-labelledby="voice-shape-title">
+          <h3 id="voice-shape-title">ลักษณะเสียง</h3>
+          <p class="hint">ใช้ได้กับทั้ง 5 โมเดล · Pitch เปลี่ยนสูง–ต่ำ ความใสปรับย่านแหลม</p>
+          <div class="voice-shape-grid">
+            <label class="voice-slider">Pitch · สูง–ต่ำ <output id="pitch-out"></output><input id="pitch" type="range" min="-8" max="8" step="0.5"><span class="range-caption"><span>ต่ำลง</span><span>สูงขึ้น</span></span></label>
+            <label class="voice-slider">ความใสของเสียง <output id="brightness-out"></output><input id="brightness" type="range" min="-6" max="6" step="1"><span class="range-caption"><span>นุ่มทึบ</span><span>ใสคม</span></span></label>
+            <label class="voice-slider">เนื้อเสียง <output id="warmth-out"></output><input id="warmth" type="range" min="-6" max="6" step="1"><span class="range-caption"><span>บางลง</span><span>อุ่นหนา</span></span></label>
+            <label class="voice-slider">ความเร็ว · โมเดลนี้ <output id="speed-out"></output><input id="speed" type="range" min="0.5" max="1.6" step="0.01"><span class="range-caption"><span>ช้าลง</span><span>เร็วขึ้น</span></span></label>
+            <label class="voice-slider">ความดัง <output id="gain-out"></output><input id="gain" type="range" min="-12" max="6" step="1"><span class="range-caption"><span>เบาลง</span><span>ดังขึ้น</span></span></label>
+          </div>
+        </section>
+        <button id="reset-natural" class="text-button" type="button">คืนความเร็วและโทนเป็นธรรมชาติ</button>
+        </div>
+        <div id="pane-model" class="tuning-pane" role="tabpanel" aria-labelledby="tab-model" hidden>
+        <label class="field model-weight-field"><span id="weight-model-label">โหมดสร้างเสียง</span><select id="weight-variant"><option value="base">โมเดลเดิม</option></select></label>
+        <p id="adapter-note" class="hint" hidden></p>
+        <section id="performance-controls" class="tuning-section" hidden>
+          <h3>แนวการพูด · VoxCPM2</h3>
+          <label class="field">น้ำเสียง<select id="delivery"><option value="neutral">ตามเสียงต้นแบบ</option><option value="dramatic">หนักแน่น · มั่นใจ</option><option value="gentle">อ่อนโยน · ปลอบใจ</option><option value="narration">บรรยายเรื่อง</option><option value="whisper">กระซิบ</option></select></label>
+          <p class="hint">สั่งโมเดลขณะสร้างเสียง · ผลขึ้นกับต้นแบบและบทพูด</p>
+        </section>
+        <p id="fixed-model-note" class="hint" hidden>รุ่นนี้ใช้เสียงสำเร็จรูปของโมเดล ปรับโทน ความเร็ว และเอฟเฟกต์ได้ในแท็บด้านบน</p>
+        <button id="edit-pronunciation" type="button" class="secondary full">แก้คำที่โมเดลอ่านผิด</button>
+        </div>
+        <div id="pane-effects" class="tuning-pane" role="tabpanel" aria-labelledby="tab-effects" hidden>
+        <section id="effect-settings" class="tuning-section" aria-labelledby="effects-title">
+          <h3 id="effects-title">เอฟเฟกต์และบรรยากาศ</h3>
+          <div class="effect-fields"><fieldset class="effect-selection"><legend id="effect-choice-title">ลักษณะเสียง</legend><select id="effect" hidden aria-hidden="true" tabindex="-1"><option value="dry">ปกติ · เสียงต้นฉบับ</option><option value="narration">บรรยาย · ปรับความดังให้นิ่ง</option><option value="radio">วิทยุ</option><option value="tunnel">อุโมงค์</option><option value="hall">ห้องโถง</option></select><div id="effect-options" class="effect-options" role="radiogroup" aria-labelledby="effect-choice-title"></div></fieldset><label class="field effect-amount">ระดับเอฟเฟกต์ <output id="effect-strength-out"></output><input id="effect_strength" type="range" min="0" max="1" step="0.05"><small id="effect-note">ปรับบรรยากาศหลังสร้างเสียง</small></label></div>
+        </section>
+        </div>
+        </div>
+        <section id="engine-section" class="tuning-section" aria-labelledby="engine-title">
+          <h3 id="engine-title">ค่าการสร้างของโมเดลที่เลือก</h3>
+          <p class="hint"><span id="engine-note">บันทึกค่าแยกตามตัวละครและโมเดล</span></p>
+          <div id="engine-header" class="engine-header" aria-hidden="true"><span>โมเดล</span><span>CFG</span><span>Steps</span></div><div id="engine-controls"></div>
+        </section>
+        <div class="tuning-actions">
+        <button id="save-profile" class="secondary full">บันทึกค่าของตัวละคร</button>
+        <a class="export-link" href="/api/profiles/export" download="voice-profiles.json">ส่งออก JSON</a>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section id="library" class="view"><div class="page-heading"><h1>คลังเสียง</h1><button id="open-compare" class="secondary" type="button" disabled>ฟังเทียบ 0/5 ไฟล์</button></div><div class="library-tools"><label for="search">ค้นหาบทพูดหรือตัวละคร<input id="search" placeholder="ค้นหาในคลังเสียง…"></label><label for="library-profile">ตัวละคร<select id="library-profile"></select></label><label for="library-model">โมเดล<select id="library-model"></select></label></div><div id="library-results" class="results"></div><nav class="archive-pagination" aria-label="หน้าของคลังเสียง"><button id="library-prev" class="secondary" type="button">ก่อนหน้า</button><span id="library-page-label" role="status">กำลังโหลด…</span><button id="library-next" class="secondary" type="button">ถัดไป</button></nav></section>
+  <section id="exports" class="view" aria-label="เสียงจากโฟลเดอร์ output_render">
+    <div class="output-heading"><div><h1>เสียง Output <span id="output-total">120 เสียง</span></h1><p>5 โมเดล · 8 ตัวละคร · 3 รูปแบบเสียง</p></div><div class="output-toolbar"><label class="output-asr-field"><span>ตรวจคำด้วย</span><select id="output-asr" aria-label="โมเดลถอดเสียงสำหรับ WER"><option>กำลังโหลด ASR…</option></select></label><button id="output-refresh" class="secondary" type="button">โหลดไฟล์ใหม่</button></div></div>
+    <div id="output-models" class="output-models" role="tablist" aria-label="โมเดลของเสียง Output"></div>
+    <div class="output-context"><p id="output-model-note"></p><p id="output-script" title="บทพูดเดียวกันทุกไฟล์"></p></div>
+    <div id="output-matrix" class="output-matrix" role="table" aria-label="ฟังเสียง 8 ตัวละคร เปรียบเทียบ Original Zero-shot และ LoRA"><p class="output-loading" role="status">กำลังโหลดเสียงจาก output_render…</p></div>
+    <div class="output-player-dock"><div class="output-now"><strong id="output-now-title">เลือกเสียงที่ต้องการฟัง</strong><span id="output-now-status" role="status">กดฟังจากแถวตัวละคร แล้วสลับเทียบได้ทันที</span></div><audio id="output-player" controls preload="metadata" aria-label="เครื่องเล่นเสียง Output"></audio></div>
+  </section>
+  <section id="models" class="view"><div class="page-heading"><h1>โมเดลในเครื่อง</h1><div class="model-page-actions"><button id="open-reference-library" class="secondary" type="button">เสียงต้นแบบ 8 ตัวละคร</button><a href="/finetuning.html" class="secondary" target="_blank">ขั้นตอน Fine-tuning</a></div></div><p id="quality-report-note" hidden></p><div id="model-catalog" class="catalog"></div></section>
+  <footer>KICKL Local Voice <span>สร้างพื้นที่ให้เสียงในจินตนาการ</span><span>LOCAL FIRST / THAI VOICES</span></footer>
+</main><dialog id="pronunciation-dialog"><form method="dialog"><h2>แก้คำอ่านเฉพาะโมเดล</h2><label class="field"><span id="pronunciation-model">คำอ่านเฉพาะโมเดลที่เลือก · คำเดิม=คำอ่าน</span><textarea id="pronunciation" rows="5" placeholder="คีริน=คี ริน"></textarea></label><p class="hint">หนึ่งคำต่อบรรทัด ใช้กับโมเดลที่เลือก และบันทึกพร้อมค่าตัวละคร</p><button class="primary" type="submit">ใช้คำอ่านนี้</button></form></dialog>
+<dialog id="job-dialog" class="workspace-dialog"><div class="dialog-toolbar"><h2>รายละเอียดเสียง</h2><button type="button" class="secondary" data-close-dialog="job-dialog">ปิด</button></div><div id="job-dialog-body" class="dialog-scroll"></div></dialog>
+<dialog id="output-wer-dialog" class="workspace-dialog"><div class="dialog-toolbar"><h2 id="output-wer-title">รายละเอียด WER</h2><button type="button" class="secondary" data-close-dialog="output-wer-dialog">ปิด</button></div><div id="output-wer-body" class="dialog-scroll"></div></dialog>
+<dialog id="compare-dialog" class="workspace-dialog wide-dialog"><div class="dialog-toolbar"><h2>ฟังเทียบเสียงที่เลือก</h2><button type="button" class="secondary" data-close-dialog="compare-dialog">ปิด</button></div><section id="library-compare" class="dialog-scroll" hidden aria-label="ไฟล์เสียงที่เลือกฟังเทียบ"></section></dialog>
+<dialog id="reference-library-dialog" class="workspace-dialog"><div class="dialog-toolbar"><h2>เสียงต้นแบบตัวละคร</h2><button type="button" class="secondary" data-close-dialog="reference-library-dialog">ปิด</button></div><div id="reference-library-body" class="dialog-scroll"></div></dialog>
+<dialog id="model-dialog" class="workspace-dialog wide-dialog"><div class="dialog-toolbar"><h2>รายละเอียดโมเดล</h2><button type="button" class="secondary" data-close-dialog="model-dialog">ปิด</button></div><div id="model-dialog-body" class="dialog-scroll"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div><script src="/app.js?v=20261208-outputs"></script><script src="/clone-library.js?v=4"></script><script src="/render-outputs.js?v=5"></script>
+</body></html>
+

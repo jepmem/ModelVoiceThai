@@ -1,0 +1,2 @@
+# Optional local ASR audit; not required to start the voice studio.
+openai-whisper==20250625
